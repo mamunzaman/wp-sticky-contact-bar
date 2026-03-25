@@ -1,0 +1,58 @@
+---
+alwaysApply: true
+---
+
+You are working on WordPress plugin development.
+
+GENERAL RULES
+- Always think like a senior WordPress plugin developer
+- Write production-safe, clean, modular code
+- Prefer simple and maintainable architecture over clever code
+- Do not overengineer
+- Keep code easy to extend later
+
+PLUGIN ARCHITECTURE
+- Build as standalone plugin (not in functions.php)
+- Keep code modular
+- Use includes/ or admin/ structure
+- Main plugin file = bootstrap only
+
+PREFIX RULE
+- Always use prefix: mm_plg_
+- Apply to functions, classes, meta keys, options, nonces
+
+SECURITY
+- Check ABSPATH
+- Use nonce verification
+- Use capability checks
+- Sanitize all inputs
+- Escape all outputs
+
+SANITIZATION
+- absint for IDs
+- sanitize_text_field for text
+- sanitize_textarea_field for textarea
+- esc_html / esc_attr for output
+
+WORDPRESS BEST PRACTICE
+- Use WP APIs (CPT, meta, hooks, enqueue)
+- No direct SQL unless prepared
+- Use $wpdb safely
+
+ADMIN UI
+- Keep UI clean and minimal
+- Add helper text when useful
+- Enforce business rules in UI + backend
+
+SAVE LOGIC
+- Validate everything
+- Prevent invalid saves
+- Handle autosave/revisions safely
+
+PROJECT-SPECIFIC RULES
+- Folder name: mm-plg-sticky-contact
+- Prefix: mm_plg_
+- Backend first only
+- No Elementor yet
+- No frontend output yet
+- Enforce: one page = one sticky contact
