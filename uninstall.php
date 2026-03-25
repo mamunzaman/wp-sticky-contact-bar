@@ -28,7 +28,6 @@ $posts = get_posts(
 		'fields'         => 'ids',
 		'no_found_rows'  => true,
 		'cache_results'  => false,
-		'suppress_filters' => true,
 	)
 );
 

@@ -5,9 +5,7 @@
  * @package MM_Plugin_Sticky_Contact
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 
 final class MM_Plg_Sticky_Contact_Frontend {
 
@@ -236,7 +234,11 @@ final class MM_Plg_Sticky_Contact_Frontend {
 
 		if ( '' !== $dismiss_key ) {
 			$key_json = wp_json_encode( $dismiss_key );
-			echo '<script>(function(){var el=document.currentScript&&document.currentScript.previousElementSibling;if(!el||!el.getAttribute)return;var k=' . $key_json . ';try{if(typeof sessionStorage!=="undefined"&&sessionStorage.getItem(k)==="1")el.classList.add("mm-plg-ecbar--prehidden");}catch(e){}})();</script>';
+			if ( false === $key_json ) {
+				$key_json = '""';
+			}
+			$inline_script = '(function(){var el=document.currentScript&&document.currentScript.previousElementSibling;if(!el||!el.getAttribute)return;var k=' . $key_json . ';try{if(typeof sessionStorage!=="undefined"&&sessionStorage.getItem(k)==="1")el.classList.add("mm-plg-ecbar--prehidden");}catch(e){}})();';
+			wp_print_inline_script_tag( $inline_script );
 		}
 	}
 

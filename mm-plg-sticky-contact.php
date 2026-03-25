@@ -3,10 +3,12 @@
  * Plugin Name: MM Sticky Contact Bar
  * Description: Create and manage sticky contact entries with per-page assignment and configurable behavior.
  * Version: 1.0.0
- * Author: MM
+ * Author: Md Mamunuzzaman
+ * Author URI: https://mamunzaman.itconsultingfirma.com
+ * Plugin URI: https://github.com/mamunzaman/wp-sticky-contact-bar
  * Requires at least: 6.0
  * Requires PHP: 7.4
- * Tested up to: 6.8
+ * Tested up to: 6.9
  * Text Domain: mm-plg-sticky-contact
  * Domain Path: /languages
  * License: GPLv2 or later
@@ -15,9 +17,7 @@
  * @package MM_Plugin_Sticky_Contact
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 
 define( 'MM_PLG_STICKY_CONTACT_VERSION', '1.0.0' );
 define( 'MM_PLG_STICKY_CONTACT_PATH', plugin_dir_path( __FILE__ ) );
@@ -32,12 +32,6 @@ require_once MM_PLG_STICKY_CONTACT_PATH . 'includes/class-mm-plg-sticky-contact-
  * Loads plugin components.
  */
 function mm_plg_sticky_contact_boot() {
-	load_plugin_textdomain(
-		'mm-plg-sticky-contact',
-		false,
-		dirname( plugin_basename( __FILE__ ) ) . '/languages'
-	);
-
 	if ( class_exists( 'MM_Plg_Sticky_Contact_CPT' ) ) {
 		MM_Plg_Sticky_Contact_CPT::init();
 	}

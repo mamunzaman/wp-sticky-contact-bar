@@ -1,16 +1,439 @@
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: MM Sticky Contact Bar 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-03-25 00:00+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: \n"
-"Language-Team: \n"
-"Language: \n"
+"POT-Creation-Date: 2026-03-25 16:57:48+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: manual\n"
+"X-Domain: mm-plg-sticky-contact\n"
 
+#: includes/class-mm-plg-sticky-contact-frontend.php:191
+msgid "%1$s — call %2$s"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-admin-list.php:138
+msgid "%d page"
+msgid_plural "%d pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-mm-plg-sticky-contact-admin-list.php:196 includes/class-mm-plg-sticky-contact-meta.php:464 includes/class-mm-plg-sticky-contact-meta.php:493
+msgid "Active"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-cpt.php:27
+msgid "Add New"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-cpt.php:28
+msgid "Add New Sticky Contact"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:647
+msgid "Already assigned"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:466
+msgid "Assigned pages"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-admin-list.php:39
+msgid "Assigned Pages"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:497
+msgid "Auto scroll hide enabled"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:490
+msgid "Behavior"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:603
+msgid "Border radius for each corner of the bar. Defaults are 20px."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:596
+msgid "Bottom left"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:589
+msgid "Bottom right"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:481
+msgid "Button Text (optional)"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-frontend.php:200
+msgid "Call %s"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:523
+msgid "Choose left or right side of the screen for the future bar."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:610
+msgid "Choose which pages should use this Sticky Contact entry."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:499
+msgid "Close button enabled"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:473
+msgid "Content"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-admin-list.php:42
+msgid "Date' );\n"
+"\n"
+"		return $next;\n"
+"	}\n"
+"\n"
+"	/**\n"
+"	 * @param string[] $sortable\n"
+"	 * @return string[]\n"
+"	 */\n"
+"	public static function sortable_columns( array $sortable ): array {\n"
+"		$sortable['mm_plg_phone']        = 'mm_plg_phone';\n"
+"		$sortable['mm_plg_status']       = 'mm_plg_status';\n"
+"		$sortable['mm_plg_position_col'] = 'mm_plg_position';\n"
+"\n"
+"		return $sortable;\n"
+"	}\n"
+"\n"
+"	public static function sort_by_meta( WP_Query $query ): void {\n"
+"		if ( ! is_admin() || ! $query->is_main_query() ) {\n"
+"			return;\n"
+"		}\n"
+"\n"
+"		$pt = $query->get( 'post_type' );\n"
+"		if ( MM_Plg_Sticky_Contact_CPT::POST_TYPE !== $pt ) {\n"
+"			return;\n"
+"		}\n"
+"\n"
+"		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;\n"
+"		if ( ! $screen || 'edit-' . MM_Plg_Sticky_Contact_CPT::POST_TYPE !== $screen->id ) {\n"
+"			return;\n"
+"		}\n"
+"\n"
+"		$orderby = $query->get( 'orderby' );\n"
+"\n"
+"		if ( 'mm_plg_phone' === $orderby ) {\n"
+"			$query->set( 'meta_key', MM_Plg_Sticky_Contact_Meta::META_PHONE );\n"
+"			$query->set( 'orderby', 'meta_value' );\n"
+"\n"
+"			return;\n"
+"		}\n"
+"\n"
+"		if ( 'mm_plg_status' === $orderby ) {\n"
+"			$query->set( 'meta_key', MM_Plg_Sticky_Contact_Meta::META_ACTIVE );\n"
+"			$query->set( 'orderby', 'meta_value' );\n"
+"\n"
+"			return;\n"
+"		}\n"
+"\n"
+"		if ( 'mm_plg_position' === $orderby ) {\n"
+"			$query->set( 'meta_key', MM_Plg_Sticky_Contact_Meta::META_POSITION );\n"
+"			$query->set( 'orderby', 'meta_value' );\n"
+"		}\n"
+"	}\n"
+"\n"
+"	public static function render_column( string $column, $post_id ): void {\n"
+"		$post_id = (int) $post_id;\n"
+"\n"
+"		switch ( $column ) {\n"
+"			case 'mm_plg_phone':\n"
+"				$phone = get_post_meta( $post_id, MM_Plg_Sticky_Contact_Meta::META_PHONE, true );\n"
+"				$phone = is_string( $phone ) ? trim( $phone ) : '';\n"
+"				if ( '' === $phone ) {\n"
+"					echo esc_html( '—' );\n"
+"				} else {\n"
+"					echo esc_html( $phone );\n"
+"				}\n"
+"				break;\n"
+"\n"
+"			case 'mm_plg_assigned_pages':\n"
+"				self::render_assigned_pages_cell( $post_id );\n"
+"				break;\n"
+"\n"
+"			case 'mm_plg_status':\n"
+"				echo esc_html( self::status_label( $post_id ) );\n"
+"				break;\n"
+"\n"
+"			case 'mm_plg_position_col':\n"
+"				echo esc_html( self::position_label( $post_id ) );\n"
+"				break;\n"
+"\n"
+"			default:\n"
+"				break;\n"
+"		}\n"
+"	}\n"
+"\n"
+"	private static function render_assigned_pages_cell( int $post_id ): void {\n"
+"		$pages = get_post_meta( $post_id, MM_Plg_Sticky_Contact_Meta::META_PAGE_IDS, true );\n"
+"		if ( ! is_array( $pages ) ) {\n"
+"			$pages = array();\n"
+"		}\n"
+"		$page_ids = array_values( array_filter( array_map( 'absint', $pages ) ) );\n"
+"		$count    = count( $page_ids );\n"
+"\n"
+"		echo esc_html(\n"
+"			sprintf(\n"
+"				/* translators: %d: number of pages */\n"
+"				_n( '%d page', '%d pages', $count, 'mm-plg-sticky-contact' ),\n"
+"				$count\n"
+"			)\n"
+"		);\n"
+"\n"
+"		$preview = self::page_titles_preview( $page_ids );\n"
+"		if ( '' !== $preview ) {\n"
+"			echo '<br /><span class=\"description\" style=\"display:block;margin-top:4px;\">' . esc_html( $preview ) . '</span>';\n"
+"		}\n"
+"	}\n"
+"\n"
+"	/**\n"
+"	 * @param int[] $page_ids\n"
+"	 */\n"
+"	private static function page_titles_preview( array $page_ids ): string {\n"
+"		if ( empty( $page_ids ) ) {\n"
+"			return '';\n"
+"		}\n"
+"\n"
+"		$slice  = array_slice( $page_ids, 0, self::PREVIEW_TITLE_LIMIT );\n"
+"		$labels = array();\n"
+"		foreach ( $slice as $pid ) {\n"
+"			$post = get_post( $pid );\n"
+"			if ( ! $post || 'page' !== $post->post_type ) {\n"
+"				continue;\n"
+"			}\n"
+"			$t = get_the_title( $pid );\n"
+"			if ( '' === (string) $t ) {\n"
+"				$t = '#' . (string) $pid;\n"
+"			}\n"
+"			$labels[] = $t;\n"
+"		}\n"
+"\n"
+"		if ( empty( $labels ) ) {\n"
+"			return '';\n"
+"		}\n"
+"\n"
+"		$out   = implode( ', ', $labels );\n"
+"		$total = count( $page_ids );\n"
+"		if ( $total > self::PREVIEW_TITLE_LIMIT ) {\n"
+"			$out .= ' ' . sprintf(\n"
+"				/* translators: %d: additional pages not listed in the preview */\n"
+"				__( '(+%d more)"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:544
+msgid "Design"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-frontend.php:231
+msgid "Dismiss contact bar"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:530 includes/class-mm-plg-sticky-contact-meta.php:561
+msgid "Distance from the left/right screen edge. Default is 24px."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:611
+msgid "Each page can only be assigned to one sticky contact."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-cpt.php:29
+msgid "Edit Sticky Contact"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:494
+msgid "Enable or disable this Sticky Contact entry."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:506 includes/class-mm-plg-sticky-contact-meta.php:551
+msgid "Full"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:526 includes/class-mm-plg-sticky-contact-meta.php:557
+msgid "Horizontal offset"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:507 includes/class-mm-plg-sticky-contact-meta.php:552
+msgid "Icon only"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:498
+msgid "If enabled, the future bar may hide while scrolling down and reappear on scroll up."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:496
+msgid "If enabled, the future bar stays fixed on screen."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:500
+msgid "If enabled, users can dismiss the future bar."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-admin-list.php:197
+msgid "Inactive"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-admin-list.php:205 includes/class-mm-plg-sticky-contact-meta.php:520
+msgid "Left"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:468 includes/class-mm-plg-sticky-contact-meta.php:504 includes/class-mm-plg-sticky-contact-meta.php:549
+msgid "Mobile mode"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-cpt.php:30
+msgid "New Sticky Contact"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:464 includes/class-mm-plg-sticky-contact-meta.php:465
+msgid "No"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:630
+msgid "No published pages."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-cpt.php:34
+msgid "No sticky contacts found in Trash."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-cpt.php:33
+msgid "No sticky contacts found."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:478
+msgid "Number used for the click-to-call button."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:509 includes/class-mm-plg-sticky-contact-meta.php:554
+msgid "On mobile, show full text or an icon-only button."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:609
+msgid "Page assignment"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:476
+msgid "Phone Number"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:680
+msgid "Phone Number is required."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:515
+msgid "Placement"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-admin-list.php:41 includes/class-mm-plg-sticky-contact-meta.php:467 includes/class-mm-plg-sticky-contact-meta.php:518
+msgid "Position"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:612
+msgid "Published pages already used elsewhere are disabled; pages already on this contact remain selectable."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-admin-list.php:206 includes/class-mm-plg-sticky-contact-meta.php:521
+msgid "Right"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:546 includes/class-mm-plg-sticky-contact-meta.php:571
+msgid "Rounded corners"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-frontend.php:98
+msgid "Rufen Sie uns an!"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:620
+msgid "Search pages…"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-cpt.php:32
+msgid "Search Sticky Contacts"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:622
+msgid "Select all"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:623
+msgid "Select none"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:615
+msgid "Selected pages"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:537 includes/class-mm-plg-sticky-contact-meta.php:568
+msgid "Shift up/down from the vertical center. Default is 0px."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:771
+msgid "Some selected pages are already assigned to another sticky contact and were not saved: %s. Other valid page selections were kept."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-admin-list.php:40
+msgid "Status"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-cpt.php:26
+msgid "Sticky Contact"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:71
+msgid "Sticky contact details"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-cpt.php:25 includes/class-mm-plg-sticky-contact-cpt.php:35
+msgid "Sticky Contacts"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:465 includes/class-mm-plg-sticky-contact-meta.php:495
+msgid "Sticky enabled"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:462
+msgid "Summary"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:603
+msgid "Tip: If Position is Right, you usually want the left corners (Top left / Bottom left) more rounded. If Position is Left, you usually want the right corners (Top right / Bottom right) more rounded."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-admin-list.php:37
+msgid "Title' );\n"
+"		$next['mm_plg_phone']          = __( 'Phone Number"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:575
+msgid "Top left"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:582
+msgid "Top right"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:533 includes/class-mm-plg-sticky-contact-meta.php:564
+msgid "Vertical offset"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-cpt.php:31
+msgid "View Sticky Contact"
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:483
+msgid "Visible label shown on the sticky contact button."
+msgstr ""
+
+#: includes/class-mm-plg-sticky-contact-meta.php:464 includes/class-mm-plg-sticky-contact-meta.php:465
+msgid "Yes"
+msgstr ""

@@ -5,9 +5,7 @@
  * @package MM_Plugin_Sticky_Contact
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 
 /**
  * CPT registration.

@@ -5,9 +5,7 @@
  * @package MM_Plugin_Sticky_Contact
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 
 /**
  * List table UI.
@@ -34,12 +32,12 @@ final class MM_Plg_Sticky_Contact_Admin_List {
 			$next['cb'] = $columns['cb'];
 		}
 
-		$next['title']                  = $columns['title'] ?? __( 'Title' );
+		$next['title']                  = $columns['title'] ?? __( 'Title', 'mm-plg-sticky-contact' );
 		$next['mm_plg_phone']          = __( 'Phone Number', 'mm-plg-sticky-contact' );
 		$next['mm_plg_assigned_pages'] = __( 'Assigned Pages', 'mm-plg-sticky-contact' );
 		$next['mm_plg_status']         = __( 'Status', 'mm-plg-sticky-contact' );
 		$next['mm_plg_position_col']   = __( 'Position', 'mm-plg-sticky-contact' );
-		$next['date']                  = $columns['date'] ?? __( 'Date' );
+		$next['date']                  = $columns['date'] ?? __( 'Date', 'mm-plg-sticky-contact' );
 
 		return $next;
 	}

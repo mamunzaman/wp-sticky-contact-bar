@@ -5,9 +5,7 @@
  * @package MM_Plugin_Sticky_Contact
  */
 
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+defined( 'ABSPATH' ) || exit;
 
 /**
  * Sticky contact post meta.
@@ -93,56 +91,60 @@ final class MM_Plg_Sticky_Contact_Meta {
 			return null;
 		}
 
-		// Query the first matching sticky contact by ID (same behavior as prior loop).
-		$query = new WP_Query(
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Required targeted assignment lookup by page.
+		$candidates = get_posts(
 			array(
 				'post_type'              => MM_Plg_Sticky_Contact_CPT::POST_TYPE,
 				'post_status'            => 'publish',
-				'posts_per_page'         => 1,
+				'posts_per_page'         => -1,
 				'orderby'                => 'ID',
 				'order'                  => 'ASC',
 				'fields'                 => 'ids',
 				'no_found_rows'          => true,
 				'update_post_meta_cache' => true,
 				'update_post_term_cache' => false,
-				'meta_query'             => array(
-					'relation' => 'AND',
-					// Active: treat missing meta as enabled; only explicit "0" disables.
-					array(
-						'relation' => 'OR',
-						array(
-							'key'     => self::META_ACTIVE,
-							'compare' => 'NOT EXISTS',
-						),
-						array(
-							'key'     => self::META_ACTIVE,
-							'value'   => '0',
-							'compare' => '!=',
-						),
-					),
-					// Page assignment stored as serialized array.
-					array(
-						'relation' => 'OR',
-						// Integer storage (a:...{i:0;i:123;...})
-						array(
-							'key'     => self::META_PAGE_IDS,
-							'value'   => 'i:' . $page_id . ';',
-							'compare' => 'LIKE',
-						),
-						// String storage fallback (a:...{i:0;s:3:"123";...})
-						array(
-							'key'     => self::META_PAGE_IDS,
-							'value'   => '"' . $page_id . '"',
-							'compare' => 'LIKE',
-						),
-					),
-				),
+				'meta_key'               => self::META_PAGE_IDS,
+				'meta_value'             => 'i:' . $page_id . ';',
+				'meta_compare'           => 'LIKE',
 			)
 		);
 
+		// Fallback for legacy serialized string storage.
+		if ( empty( $candidates ) ) {
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key,WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Required fallback for legacy assignment serialization.
+			$candidates = get_posts(
+				array(
+					'post_type'              => MM_Plg_Sticky_Contact_CPT::POST_TYPE,
+					'post_status'            => 'publish',
+					'posts_per_page'         => -1,
+					'orderby'                => 'ID',
+					'order'                  => 'ASC',
+					'fields'                 => 'ids',
+					'no_found_rows'          => true,
+					'update_post_meta_cache' => true,
+					'update_post_term_cache' => false,
+					'meta_key'               => self::META_PAGE_IDS,
+					'meta_value'             => '"' . $page_id . '"',
+					'meta_compare'           => 'LIKE',
+				)
+			);
+		}
+
 		$contact_id = 0;
-		if ( isset( $query->posts[0] ) ) {
-			$contact_id = (int) $query->posts[0];
+		foreach ( $candidates as $candidate_id ) {
+			$candidate_id = (int) $candidate_id;
+			if ( ! self::is_sticky_post_active( $candidate_id ) ) {
+				continue;
+			}
+
+			$phone_test = get_post_meta( $candidate_id, self::META_PHONE, true );
+			$phone_test = is_string( $phone_test ) ? trim( $phone_test ) : '';
+			if ( '' === $phone_test ) {
+				continue;
+			}
+
+			$contact_id = $candidate_id;
+			break;
 		}
 		if ( ! $contact_id ) {
 			return null;
@@ -296,7 +298,6 @@ final class MM_Plg_Sticky_Contact_Meta {
 				'post_type'              => MM_Plg_Sticky_Contact_CPT::POST_TYPE,
 				'post_status'            => array( 'publish', 'draft', 'pending', 'private', 'future' ),
 				'posts_per_page'         => -1,
-				'post__not_in'           => array( $current_post_id ),
 				'fields'                 => 'ids',
 				'no_found_rows'          => true,
 				'update_post_meta_cache' => false,
@@ -307,6 +308,9 @@ final class MM_Plg_Sticky_Contact_Meta {
 		$assigned_map = array();
 		foreach ( $others as $pid ) {
 			$pid   = (int) $pid;
+			if ( $pid === $current_post_id ) {
+				continue;
+			}
 			$pages = get_post_meta( $pid, self::META_PAGE_IDS, true );
 			if ( is_array( $pages ) ) {
 				foreach ( $pages as $p ) {
@@ -682,8 +686,9 @@ final class MM_Plg_Sticky_Contact_Meta {
 		}
 
 		$page_raw = array();
-		if ( isset( $_POST['mm_plg_page_ids'] ) && is_array( $_POST['mm_plg_page_ids'] ) ) {
-			foreach ( wp_unslash( $_POST['mm_plg_page_ids'] ) as $raw ) {
+		$posted_page_ids = filter_input( INPUT_POST, 'mm_plg_page_ids', FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
+		if ( is_array( $posted_page_ids ) ) {
+			foreach ( wp_unslash( $posted_page_ids ) as $raw ) {
 				$page_raw[] = absint( $raw );
 			}
 		}
@@ -818,11 +823,7 @@ final class MM_Plg_Sticky_Contact_Meta {
 			return;
 		}
 
-		if ( ! isset( $_GET['post'] ) ) {
-			return;
-		}
-
-		$post_id = absint( wp_unslash( $_GET['post'] ) );
+		$post_id = absint( (int) filter_input( INPUT_GET, 'post', FILTER_SANITIZE_NUMBER_INT ) );
 		if ( ! $post_id ) {
 			return;
 		}
